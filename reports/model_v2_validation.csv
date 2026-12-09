@@ -1,0 +1,5 @@
+model,role,features,partition,items,threshold,average_precision,average_precision_ties_shuffled,roc_auc,precision,recall,alert_rate,false_alerts,missed_late_items,total_alerts,distinct_scores
+current_tree,current frozen model,"days_for_shipment_scheduled, shipping_mode",validation,39496,0.500000,0.742000,0.790077,0.722912,0.841939,0.531427,0.343756,2146,10079,13577,4
+hgb_v2,saved model,"shipping_mode, order_region, customer_segment, category_name, days_for_shipment_scheduled, order_dayofweek, order_month, order_hour",validation,39496,0.500000,0.807032,0.807036,0.748706,0.839857,0.579544,0.375810,2377,9044,14843,25690
+hgb_v2_without_order_hour,ablation,"shipping_mode, order_region, customer_segment, category_name, days_for_shipment_scheduled, order_dayofweek, order_month",validation,39496,0.500000,0.791533,0.791553,0.722471,0.822098,0.548257,0.363201,2552,9717,14345,15315
+hgb_lean,ablation,"shipping_mode, days_for_shipment_scheduled, order_hour",validation,39496,0.500000,0.803284,0.806219,0.754813,0.848562,0.575965,0.369658,2211,9121,14600,96
