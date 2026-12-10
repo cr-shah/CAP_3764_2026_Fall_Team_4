@@ -122,7 +122,7 @@ Commit message: `Add supplemental order-level evaluation`
 ### Task 3: Exact environment and automated GitHub checks
 
 **Files:**
-- Modify: `environment.yml`
+- Modify: `environment-cap3764-team4.yml`
 - Create: `.github/workflows/verify.yml`
 - Create: `docs/REPOSITORY_GUARDRAILS.md`
 

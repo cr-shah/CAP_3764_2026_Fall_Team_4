@@ -27,7 +27,7 @@ jobs:
         uses: conda-incubator/setup-miniconda@v4
         with:
           activate-environment: cap3764-team4
-          environment-file: environment.yml
+          environment-file: environment-cap3764-team4.yml
           miniforge-version: latest
           conda-solver: libmamba
 
