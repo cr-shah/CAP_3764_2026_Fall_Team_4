@@ -149,6 +149,7 @@ def test_runtime_requires_declared_versions_and_successful_imports(monkeypatch) 
             "jupyterlab": "4.2.7",
             "ipykernel": "6.29.5",
             "plotly": "5.24.1",
+            "streamlit": "1.68.0",
         }[distribution],
     )
     monkeypatch.setattr("src.project_preflight.import_module", lambda name: object())

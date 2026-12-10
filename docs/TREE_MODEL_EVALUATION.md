@@ -115,7 +115,7 @@ remain open for training/validation work before any final-test evaluation.
 
 ## Reproduction and AutoML handoff
 
-Use the environment in `environment.yml` and the same verified local raw CSV
+Use the environment in `environment-cap3764-team4.yml` and the same verified local raw CSV
 required by PR #8. From the repository root:
 
 ```bash
