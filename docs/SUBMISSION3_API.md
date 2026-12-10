@@ -107,4 +107,5 @@ The suite fits a synthetic pipeline, so it needs no customer data and no real ex
 - **Parity.** All four profiles matched the reference probabilities and alerts: First Class 0.9563 alert, Second Class 0.7690 alert, Same Day 0.4395 no alert, Standard Class 0.3815 no alert. The five-row sample CSV returned the same values in input order, with the repeated First Class row.
 - **Streamlit client.** `predict_one`, `parse_batch_csv`, `predict_batch`, and `results_csv` from `app/streamlit_app.py` ran against the live service. They accepted every response, and the CSV started with the agreed six columns.
 - **Startup failure.** With the artifact directory moved away, uvicorn exited with code 3 and printed `No exported model … run python -m src.export_deployment_model` and `Application startup failed`.
-- **Not verified.** The Streamlit browser UI was not clicked through in this run, so the joined UI check with Chaitanya is still pending. The service was not tested on Windows or Linux.
+- **Joined UI check.** Repeated on December 10 with the Streamlit browser UI against this service after merging `main`; results are in the README's Submission 3 deployment section.
+- **Not verified.** The service was not tested on Windows or Linux.
