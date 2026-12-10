@@ -19,27 +19,64 @@ excluded.
 
 ## Dataset
 
-Download the
-[DataCo Smart Supply Chain for Big Data Analysis](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)
-dataset. Place these files in `data/raw/`:
+Source: [DataCo Smart Supply Chain for Big Data Analysis](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis).
+The canonical Latin-1 CSV has 180,519 order-item rows, 65,752 unique orders,
+53 fields, and order timestamps from January 1, 2015 through January 31, 2018.
+Fields cover shipping profiles, order/product details, sales/profit, customer
+attributes, geography, dates, and delivery outcomes. Only shipping mode and
+scheduled shipping days enter the frozen model.
 
-- `DataCoSupplyChainDataset.csv` — required raw data, kept local and ignored by Git
-- `DescriptionDataCoSupplyChain.csv` — small tracked data dictionary
+The 95,729,629-byte (about 96 MB) source contains direct customer identifiers
+and is kept local, ignored by Git, and unchanged during preprocessing.
+The cleaned copy removes email, password, first/last names, and street address.
+It still contains structural identifiers and geographic information and should
+remain local. The small dictionary is tracked at
+`data/raw/DescriptionDataCoSupplyChain.csv`. Dataset terms remain separate from
+the project's MIT license.
 
-The expected raw file contains 180,519 order-item observations and 65,752
-unique orders. See [Data Preprocessing](docs/DATA_PREPROCESSING.md) for the
-verified checksum, encoding, cleaning decisions, and reproducibility details.
+### Verified archive import
+
+Obtain the ZIP from the official Kaggle page above using **Download** while
+signed in as required. Keep the archive outside the checkout. Import it with:
+
+```bash
+python -m src.acquire_data --archive /absolute/path/dataco-smart-supply-chain-for-big-data-analysis.zip
+```
+
+The importer streams only `DataCoSupplyChainDataset.csv`, checks its canonical
+SHA-256, and publishes it to `data/raw/` only after verification. A CRLF source
+is normalized in a temporary copy and checked against the same canonical hash.
+The archive remains unchanged. Invalid, ambiguous, unsafe, corrupt, or changed
+input fails without replacing existing raw data. It never extracts other members.
+
+For an authorized command-line download, install the official Kaggle CLI in a
+separate acquisition environment (`python -m pip install kaggle==2.2.5 six==1.17.0`), follow its
+[authentication instructions](https://github.com/Kaggle/kaggle-cli/blob/main/docs/README.md#authentication),
+and run:
+
+```bash
+kaggle datasets download -d shashwatwork/dataco-smart-supply-chain-for-big-data-analysis -p /absolute/path/downloads
+```
+
+Then use the same verified import command. Keep Kaggle credentials and tokens
+outside the checkout. If CLI access is unavailable, use Kaggle's manual ZIP
+download. No network or Kaggle credentials are needed by the importer or CI.
+See [Data Preprocessing](docs/DATA_PREPROCESSING.md) for the complete checksum
+and cleaning policy and [verification evidence](docs/SUBMISSION3_VERIFICATION.md)
+for the tested path and pending provider checks.
 
 ## Environment
 
 Create the shared Python 3.11 Conda environment from the repository root:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment-cap3764-team4.yml
 conda activate cap3764-team4
 ```
 
-The environment file pins the exact versions used for repository verification.
+The environment file preserves the exact reproducibility pins and includes the
+UI owner's Streamlit pin. Service-owner dependency agreement and joined deployment
+verification remain pending; see the verification record.
 Check the local runtime and source-data integrity before running the pipeline:
 
 ```bash
@@ -165,17 +202,43 @@ CAP_3764_2026_Fall_Team_4/
 ├── reports/          # Tracked evaluation artifacts and generated figures
 ├── src/              # Loading, validation, cleaning, modeling, and checks
 ├── tests/            # Synthetic-data unit tests
-├── environment.yml
+├── environment-cap3764-team4.yml
 ├── LICENSE
 └── README.md
 ```
 
-## Project Status
+## Submission 3 deployment
 
-Preprocessing, Phase 1 EDA, Submission 2 modeling, the frozen final
-evaluation, calibration and error analysis, model interpretation, and the final
-executive summary with its figure package are complete. The final test has been
-examined and must not be used for further tuning.
+The frozen depth-3 tree and threshold 0.50 remain the demonstration contract.
+Current `main` contains Streamlit, but the model exporter is still on Param's
+feature branch and the FastAPI service is not present in this checkout.
+After those owner PRs are reviewed and integrated, run from the repository root:
+
+```bash
+python -m src.project_preflight
+python -m src.preprocessing
+python -m src.export_deployment_model
+uvicorn src.prediction_api:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal with the same environment active:
+
+```bash
+curl --fail --silent --show-error http://127.0.0.1:8000/health
+streamlit run app/streamlit_app.py --server.address 127.0.0.1
+```
+
+Open `http://127.0.0.1:8501` and `http://127.0.0.1:8000/docs`.
+Use the synthetic examples and individual/batch parity checks in the
+[demo runbook](docs/SUBMISSION3_DEMO.md). Do not load joblib files from untrusted
+sources. These launch commands are the agreed integration targets, and are
+not yet verified against an integrated repository service.
+
+The [Submission 3 verification record](docs/SUBMISSION3_VERIFICATION.md) tracks
+the clean environment, acquisition, report/deck handoffs, and submission checks.
+Review the [Word summary](reports/submission3_executive_summary.docx) and
+[PowerPoint integration draft](reports/submission3_presentation.pptx) alongside
+the [presentation handoff notes](docs/SUBMISSION3_PRESENTATION_NOTES.md).
 
 ## Team
 

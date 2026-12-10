@@ -1,6 +1,7 @@
 name: cap3764-team4
 channels:
   - conda-forge
+  - nodefaults
 dependencies:
   - python=3.11.18
   - pandas=2.2.3
@@ -13,6 +14,11 @@ dependencies:
   - ipykernel=6.29.5
   - pytest=8.3.5
   - plotly=5.24.1
+  # API service (src/prediction_api.py); httpx backs the FastAPI test client.
   - fastapi=0.166.0
   - uvicorn=0.56.0
   - httpx=0.28.1
+  # UI owner pin from app/requirements.txt (PR #21).
+  - pip
+  - pip:
+      - streamlit==1.68.0

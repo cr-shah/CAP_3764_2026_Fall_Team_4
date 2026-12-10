@@ -86,7 +86,7 @@ orders and 3,345 missed late orders.
 From the repository root in the pinned Conda environment:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment-cap3764-team4.yml
 conda activate cap3764-team4
 python -m src.calibration_analysis
 pytest -q

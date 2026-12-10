@@ -16,3 +16,7 @@ models/
 # Generated processed data is reproducible and remains local.
 data/processed/*
 !data/processed/.gitkeep
+
+# Acquisition archives and credentials stay local.
+data/raw/*.zip
+kaggle.json

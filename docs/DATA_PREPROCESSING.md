@@ -18,6 +18,41 @@ The raw CSV is immutable input. The pipeline reads it but never overwrites it.
 The large source file is intentionally ignored by Git; each teammate should
 verify the file size and checksum before preprocessing.
 
+## Acquisition and coverage
+
+Order timestamps span `2015-01-01T00:00:00` to `2018-01-31T23:38:00`,
+as recorded in `docs/FINAL_MODEL_CONFIG.json`. The 53 source columns cover
+shipping mode and durations, outcomes, order/product details, financial measures,
+customer attributes, geography, and dates. The tracked dictionary describes each
+field. This is historical observational data, not a sample of current operations.
+
+Obtain a ZIP through the official Kaggle source above. The provider's
+[official CLI](https://github.com/Kaggle/kaggle-cli) supports:
+
+```bash
+kaggle datasets download -d shashwatwork/dataco-smart-supply-chain-for-big-data-analysis -p /absolute/path/downloads
+python -m src.acquire_data --archive /absolute/path/downloads/dataco-smart-supply-chain-for-big-data-analysis.zip
+```
+
+Install/authenticate the optional CLI separately as described in the README.
+The manual fallback is Kaggle's **Download** button followed by the identical
+import command. Credentials remain outside the repository. Do not use an
+unverified mirror if provider access fails.
+
+The importer never extracts the archive wholesale. It rejects traversal,
+absolute/backslash paths, symlinks, encrypted entries, ambiguous CSV names,
+oversized content, and checksum mismatches. It stages a copy in the destination
+directory, converts only CRLF pairs to LF, and verifies the normalized checksum
+before atomically publishing the raw file. Failure leaves an existing raw file
+intact. The original archive is never modified. Import tests use tiny synthetic
+ZIPs without network, customer data, or credentials.
+
+The roughly 96 MB source stays local to avoid putting customer identifiers and
+large redundant data in Git history. Preprocessing reads it without modification.
+The cleaned output still contains grouping IDs and geography, so it also stays
+local. The project's MIT license does not grant a dataset license; source terms
+continue to apply separately.
+
 ## Unit of analysis
 
 **Observation:** The 180,519 rows represent order items. There are 65,752
@@ -161,8 +196,10 @@ documentation are the reproducible artifacts.
 From the repository root:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment-cap3764-team4.yml
 conda activate cap3764-team4
+python -m src.acquire_data --archive /absolute/path/dataco-smart-supply-chain-for-big-data-analysis.zip
+python -m src.project_preflight
 python -m src.preprocessing
 pytest -q
 ```

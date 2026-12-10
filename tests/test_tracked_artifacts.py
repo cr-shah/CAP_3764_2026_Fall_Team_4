@@ -14,16 +14,22 @@ from src.project_preflight import EXPECTED_PYTHON_VERSION, EXPECTED_RUNTIME_VERS
 
 def test_preflight_expected_versions_match_environment_file() -> None:
     declared = {}
-    for line in (REPOSITORY_ROOT / "environment.yml").read_text(encoding="utf-8").splitlines():
+    for line in (REPOSITORY_ROOT / "environment-cap3764-team4.yml").read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
         if stripped.startswith("- ") and "=" in stripped:
-            name, version = stripped[2:].split("=", maxsplit=1)
+            name, version = stripped[2:].replace("==", "=").split("=", maxsplit=1)
             declared[name] = version
 
     assert declared["python"] == EXPECTED_PYTHON_VERSION
     assert {name: declared[name] for name in EXPECTED_RUNTIME_VERSIONS} == (
         EXPECTED_RUNTIME_VERSIONS
     )
+    assert "environment-file: environment-cap3764-team4.yml" in (
+        REPOSITORY_ROOT / ".github/workflows/verify.yml"
+    ).read_text(encoding="utf-8")
+    assert f"streamlit=={EXPECTED_RUNTIME_VERSIONS['streamlit']}" in (
+        REPOSITORY_ROOT / "app/requirements.txt"
+    ).read_text(encoding="utf-8")
 
 
 def test_order_level_report_runtime_matches_declared_environment() -> None:

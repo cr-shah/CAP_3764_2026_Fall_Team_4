@@ -119,7 +119,7 @@ There is no comparison against a fitted model in this milestone.
 From the repository root, place the verified raw CSV in `data/raw/`, then:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment-cap3764-team4.yml
 conda activate cap3764-team4
 python -m src.baseline_evaluation
 python -m pytest -q
@@ -134,9 +134,10 @@ For a comparison run without replacing the tracked report:
 python -m src.baseline_evaluation --report-path data/processed/baseline_check.json
 ```
 
-The report records the actual runtime versions. `environment.yml` specifies
-Python 3.11, pandas 2.2, NumPy 2.1, and scikit-learn 1.5 at minor-version
-precision; it is not an exact dependency lockfile.
+The report records the actual runtime versions. `environment-cap3764-team4.yml`
+pins the tested direct dependencies exactly, including Python 3.11.18, pandas
+2.2.3, NumPy 2.1.3, and scikit-learn 1.5.2. It is not a complete lockfile for
+transitive dependencies.
 
 Verification passed in the environment created from that file: Python 3.11.18,
 pandas 2.2.3, NumPy 2.1.3, and scikit-learn 1.5.2. All **34 tests passed**.

@@ -29,6 +29,7 @@ EXPECTED_RUNTIME_VERSIONS = {
     "jupyterlab": "4.2.7",
     "ipykernel": "6.29.5",
     "plotly": "5.24.1",
+    "streamlit": "1.68.0",
 }
 IMPORT_NAMES = {"scikit-learn": "sklearn"}
 EXPECTED_PYTHON_VERSION = "3.11.18"
@@ -95,7 +96,8 @@ def inspect_raw_file(path: Path, expected_sha256: str) -> dict[str, Any]:
             "ok": False,
             "message": (
                 "Raw CSV content matches after normalizing CRLF line endings. "
-                "Convert the local file to LF without committing it, then rerun preflight."
+                "Reimport a verified archive with python -m src.acquire_data "
+                "--archive /path/to/archive.zip, then rerun preflight."
             ),
         }
     return {
