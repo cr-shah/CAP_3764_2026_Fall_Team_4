@@ -66,6 +66,29 @@ The authoritative complete set is `REVIEW_REQUIRED_COLUMNS` in
 `src/leakage_guardrails.py`. New or derived columns are unclassified by default
 and cause the automated guardrail to fail until the policy is updated.
 
+## Order-time fields promoted for model v2
+
+Model v2 (`src/model_v2.py`) opts the fields below in through the existing
+guardrail flag, `validate_model_features(..., allow_review_required=True)`.
+The prediction timestamp is **order placement**. `src/leakage_guardrails.py` is
+unchanged, so the frozen Submission 2 model and its recorded hashes are not
+affected.
+
+| Field | Why it is known at order placement |
+|---|---|
+| `order_region` | The destination region is part of the order when it is placed. `market` is a coarser grouping of the same region and is not used. |
+| `customer_segment` | A customer account attribute (Consumer, Corporate, Home Office) that exists before the order. |
+| `category_name` | The product category of the item is fixed when the item is added to the order. |
+| `order_date_dateorders` | The placement timestamp itself. It is used only to derive `order_dayofweek`, `order_month`, and `order_hour` inside the model pipeline; the raw timestamp and the year are not model inputs. |
+
+`order_hour` matters because Same Day orders placed after noon ship on the next
+calendar day. That is known at placement, so it is not outcome leakage.
+
+Model v2 keeps its own allowlist on top of the flag. `order_status`, profit and
+benefit fields, identifiers, the target, and all post-order fields stay
+forbidden for v2, and any other review-required field still needs a note here
+before it can be used.
+
 ## Removed fields
 
 Direct PII (`customer_email`, `customer_password`, `customer_fname`,
