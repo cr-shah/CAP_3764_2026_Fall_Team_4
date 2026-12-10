@@ -96,3 +96,23 @@ pytest -q tests/test_prediction_api.py
 ```
 
 The suite fits a synthetic pipeline, so it needs no customer data and no real export. It covers every profile, with one exactly at the 0.50 threshold, mixed and duplicate batches, 0, 500, and 501 rows, invalid inputs, OpenAPI shapes, and startup failure for missing, corrupt, and incompatible artifacts. `test_real_artifact_matches_reference_predictions` runs only when `models/submission3/` exists.
+
+## Real-artifact smoke test (December 9, 2026)
+
+- **Source.** Branch `feature/submission3-fastapi-inference` at commit `c833466`, which includes Param's exporter from PR #22 (`5ce1961`) and `main` at `eb97f8b`. Python 3.11.16, scikit-learn 1.5.2, pandas 2.2.3, numpy 2.1.3, fastapi 0.166.0, uvicorn 0.56.0, starlette 1.10.0, pydantic 2.14.4, httpx 0.28.1. macOS arm64.
+- **Export.** Ran from an LF copy of the raw CSV, because the local file was the CRLF variant; its SHA-256 matched `994b3c8d…`. The exporter reproduced the archived validation results and profile scores, and the fitted-model fingerprint matched the archive (`02e9c0f389e8a06d811f09d0a7be7927`). The final test was not scored. The generated reference predictions were identical to `reports/submission3_reference_predictions.json`.
+- **Service.** Started with the documented uvicorn command. `/health` returned ready, `frozen-tree-v1`, and 0.5. `/docs` returned HTTP 200.
+- **Parity.** All four profiles matched the reference probabilities and alerts: First Class 0.9563 alert, Second Class 0.7690 alert, Same Day 0.4395 no alert, Standard Class 0.3815 no alert. The five-row sample CSV returned the same values in input order, with the repeated First Class row.
+- **Streamlit client.** `predict_one`, `parse_batch_csv`, `predict_batch`, and `results_csv` from `app/streamlit_app.py` ran against the live service. They accepted every response, and the CSV started with the agreed six columns.
+- **Startup failure.** With the artifact directory moved away, uvicorn exited with code 3 and printed `No exported model … run python -m src.export_deployment_model` and `Application startup failed`.
+- **Not verified.** The Streamlit browser UI was not clicked through in this run, so the joined UI check with Chaitanya is still pending. The service was not tested on Windows or Linux.
+
+## Presentation notes (Abhiram, 6:00–9:00)
+
+1. **What the service does** (about 30 s). It turns the frozen tree into a small API: one route for a single order and one for a batch, both on the same scoring path. Inputs are only shipping mode and scheduled days, and it returns a late probability, an alert, the model version, and the threshold.
+2. **Live `/docs`** (about 60 s). Show the three routes and the `OrderFeatures` schema with the four allowed modes. Try `/predict` with First Class / 1: probability 0.956, alert true. Try `/predict/batch` with First Class, Standard Class, and First Class again, and point out that the order and duplicate are preserved.
+3. **Validation** (about 45 s). Send First Class with 4 days to get a 422 that names the field without echoing the value. Batches are all-or-nothing. Extra fields such as IDs or outcomes are rejected.
+4. **Where the version and threshold come from** (about 30 s). The exporter writes `manifest.json` from the frozen configuration. At startup the API checks the manifest, scikit-learn version, and SHA-256 before loading, and refuses to start otherwise.
+5. **Handoff** (about 15 s). "Chaitanya will now show the same service through Streamlit."
+
+Slide text suggestion: *"FastAPI service: /health · /predict · /predict/batch. Same frozen tree, same 0.50 threshold. Strict input validation (4 shipping profiles, 1–500 rows). Verified artifact loaded once at startup."*
