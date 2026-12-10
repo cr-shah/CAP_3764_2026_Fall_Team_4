@@ -75,8 +75,8 @@ conda activate cap3764-team4
 ```
 
 The environment file preserves the exact reproducibility pins and includes the
-UI owner's Streamlit pin. Service-owner dependency agreement and joined deployment
-verification remain pending; see the verification record.
+Streamlit pin for the UI and the FastAPI, Uvicorn, and httpx pins for the
+prediction service.
 Check the local runtime and source-data integrity before running the pipeline:
 
 ```bash
@@ -210,9 +210,9 @@ CAP_3764_2026_Fall_Team_4/
 ## Submission 3 deployment
 
 The frozen depth-3 tree and threshold 0.50 remain the demonstration contract.
-Current `main` contains Streamlit, but the model exporter is still on Param's
-feature branch and the FastAPI service is not present in this checkout.
-After those owner PRs are reviewed and integrated, run from the repository root:
+The model exporter (`src/export_deployment_model.py`) and the Streamlit client
+are on `main`; the FastAPI service is `src/prediction_api.py`. Run from the
+repository root:
 
 ```bash
 python -m src.project_preflight
@@ -230,9 +230,32 @@ streamlit run app/streamlit_app.py --server.address 127.0.0.1
 
 Open `http://127.0.0.1:8501` and `http://127.0.0.1:8000/docs`.
 Use the synthetic examples and individual/batch parity checks in the
-[demo runbook](docs/SUBMISSION3_DEMO.md). Do not load joblib files from untrusted
-sources. These launch commands are the agreed integration targets, and are
-not yet verified against an integrated repository service.
+[demo runbook](docs/SUBMISSION3_DEMO.md). API requests, errors, and
+troubleshooting are in the [API guide](docs/SUBMISSION3_API.md). Do not load
+joblib files from untrusted sources. Swagger UI at `/docs` loads its assets from
+a CDN; `curl` against the loopback API works without a network.
+
+Joined smoke test, December 10, 2026, on `feature/submission3-fastapi-inference`
+at `b9488ea` (merged with `main` at `f3afb10`), Python 3.11.16, scikit-learn
+1.5.2, fastapi 0.166.0, uvicorn 0.56.0, streamlit 1.68.0, macOS arm64:
+
+- The exporter reproduced the archived validation results and fitted-model
+  fingerprint, and its four profile predictions equalled
+  `reports/submission3_reference_predictions.json`. Final test was not scored.
+- `/health` returned `ready`, `frozen-tree-v1`, and threshold 0.5.
+- `POST /predict` for First Class / 1 returned 0.9563 with an alert.
+- The five-row sample batch returned five predictions in input order with three
+  alerts; the repeated First Class row matched the first.
+- A batch containing First Class / 4 returned HTTP 422 naming row 1, with no
+  partial predictions.
+- In the Streamlit browser UI, the individual First Class prediction showed
+  95.6%, a 50.0% threshold, the alert, and `frozen-tree-v1`. Uploading the sample
+  CSV scored five orders and flagged three. The downloaded predictions CSV began
+  with `shipping_mode` and `days_for_shipment_scheduled`, followed by the four
+  prediction columns, and kept input order and the duplicate row.
+
+Not verified: Windows or Linux, and a fresh-clone environment build (the CI
+`verify` check builds the Conda environment).
 
 The [Submission 3 verification record](docs/SUBMISSION3_VERIFICATION.md) tracks
 the clean environment, acquisition, report/deck handoffs, and submission checks.

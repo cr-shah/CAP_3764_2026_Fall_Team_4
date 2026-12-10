@@ -14,7 +14,11 @@ dependencies:
   - ipykernel=6.29.5
   - pytest=8.3.5
   - plotly=5.24.1
-  # UI owner pin from app/requirements.txt (PR #21). API pins await its owner.
+  # API service (src/prediction_api.py); httpx backs the FastAPI test client.
+  - fastapi=0.166.0
+  - uvicorn=0.56.0
+  - httpx=0.28.1
+  # UI owner pin from app/requirements.txt (PR #21).
   - pip
   - pip:
       - streamlit==1.68.0
