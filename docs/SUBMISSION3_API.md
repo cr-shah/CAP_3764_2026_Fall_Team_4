@@ -27,6 +27,8 @@ curl --fail --silent --show-error http://127.0.0.1:8000/health
 
 Open `http://127.0.0.1:8000/docs`. It lists `GET /health`, `POST /predict`, and `POST /predict/batch`, with the request schemas (`OrderFeatures`, `BatchRequest`) and response schemas (`Prediction`, `BatchResponse`). The `shipping_mode` field shows its four allowed values. Use **Try it out** with the pre-filled synthetic example and press **Execute**.
 
+Swagger UI loads its JavaScript and CSS from `cdn.jsdelivr.net`, so `/docs` needs internet access. Without a network, the API itself still works over loopback: use the `curl` commands below for an offline demo, and read the schema from `http://127.0.0.1:8000/openapi.json`.
+
 ## Requests
 
 Each input is one order's shipping profile. Only these pairs are accepted:
@@ -106,13 +108,3 @@ The suite fits a synthetic pipeline, so it needs no customer data and no real ex
 - **Streamlit client.** `predict_one`, `parse_batch_csv`, `predict_batch`, and `results_csv` from `app/streamlit_app.py` ran against the live service. They accepted every response, and the CSV started with the agreed six columns.
 - **Startup failure.** With the artifact directory moved away, uvicorn exited with code 3 and printed `No exported model … run python -m src.export_deployment_model` and `Application startup failed`.
 - **Not verified.** The Streamlit browser UI was not clicked through in this run, so the joined UI check with Chaitanya is still pending. The service was not tested on Windows or Linux.
-
-## Presentation notes (Abhiram, 6:00–9:00)
-
-1. **What the service does** (about 30 s). It turns the frozen tree into a small API: one route for a single order and one for a batch, both on the same scoring path. Inputs are only shipping mode and scheduled days, and it returns a late probability, an alert, the model version, and the threshold.
-2. **Live `/docs`** (about 60 s). Show the three routes and the `OrderFeatures` schema with the four allowed modes. Try `/predict` with First Class / 1: probability 0.956, alert true. Try `/predict/batch` with First Class, Standard Class, and First Class again, and point out that the order and duplicate are preserved.
-3. **Validation** (about 45 s). Send First Class with 4 days to get a 422 that names the field without echoing the value. Batches are all-or-nothing. Extra fields such as IDs or outcomes are rejected.
-4. **Where the version and threshold come from** (about 30 s). The exporter writes `manifest.json` from the frozen configuration. At startup the API checks the manifest, scikit-learn version, and SHA-256 before loading, and refuses to start otherwise.
-5. **Handoff** (about 15 s). "Chaitanya will now show the same service through Streamlit."
-
-Slide text suggestion: *"FastAPI service: /health · /predict · /predict/batch. Same frozen tree, same 0.50 threshold. Strict input validation (4 shipping profiles, 1–500 rows). Verified artifact loaded once at startup."*
