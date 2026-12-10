@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -178,6 +179,49 @@ def _write_json(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def _sibling(path: Path, suffix: str) -> Path:
+    return path.with_name(path.name + suffix)
+
+
+def _publish_pair(staged: tuple[Path, ...], live: tuple[Path, ...], verify: Any) -> None:
+    """Move the staged model and manifest into place, or put back what was there before.
+
+    The live files are copied aside first. If a move or the check of the published
+    pair fails, each live file is restored from its copy, or removed if it did not
+    exist. The copies are kept only when that restore itself fails, so the previous
+    export can still be recovered by hand.
+    """
+    backups = tuple(_sibling(path, ".bak") for path in live)
+    existed = tuple(path.is_file() for path in live)
+    keep_backups = False
+    try:
+        for path, backup, present in zip(live, backups, existed):
+            if present:
+                shutil.copy2(path, backup)
+        try:
+            for source, target in zip(staged, live):
+                os.replace(source, target)
+            verify()
+        except BaseException:
+            try:
+                for path, backup, present in zip(live, backups, existed):
+                    if present:
+                        os.replace(backup, path)
+                    else:
+                        path.unlink(missing_ok=True)
+            except OSError as restore_error:
+                keep_backups = True
+                raise RuntimeError(
+                    "Publishing the export failed and the previous export could not be restored. "
+                    f"Its files are kept next to the live ones with a .bak suffix in {live[0].parent}."
+                ) from restore_error
+            raise
+    finally:
+        if not keep_backups:
+            for backup in backups:
+                backup.unlink(missing_ok=True)
+
+
 def export_deployment_model(
     raw_path: str | Path | None = None,
     output_dir: str | Path = DEFAULT_OUTPUT_DIR,
@@ -218,25 +262,32 @@ def export_deployment_model(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     artifact_path, manifest_path = output_dir / ARTIFACT_NAME, output_dir / MANIFEST_NAME
-    pending = output_dir / (ARTIFACT_NAME + ".tmp")
+    live = (artifact_path, manifest_path)
+    staged_artifact, staged_manifest = staged = tuple(_sibling(path, ".tmp") for path in live)
+
+    def verify_published() -> None:
+        loaded, loaded_manifest = load_deployment_artifact(output_dir, configuration_path)
+        if loaded_manifest != manifest or profile_predictions(loaded, features, threshold) != predictions:
+            raise ValueError("Exported artifact does not reproduce the verified predictions.")
+
     try:
-        joblib.dump(model, pending)
-        reloaded = joblib.load(pending)
+        # Stage and verify both files under temporary names; the live pair is untouched so far.
+        joblib.dump(model, staged_artifact)
+        reloaded = joblib.load(staged_artifact)
         validation_inputs = validation.loc[:, features].replace({pd.NA: np.nan})
         if not np.array_equal(
             late_probabilities(reloaded, validation_inputs), late_probabilities(model, validation_inputs)
         ) or profile_predictions(reloaded, features, threshold) != predictions:
             raise ValueError("Predictions changed after serialization.")
-        manifest = build_manifest(config, sha256_file(pending))
+        manifest = build_manifest(config, sha256_file(staged_artifact))
         validate_manifest(manifest, config)
-        os.replace(pending, artifact_path)
+        _write_json(staged_manifest, manifest)
+        if json.loads(staged_manifest.read_text(encoding="utf-8")) != manifest:
+            raise ValueError("Staged manifest differs from the verified manifest.")
+        _publish_pair(staged, live, verify_published)
     finally:
-        pending.unlink(missing_ok=True)
-    _write_json(manifest_path, manifest)
-
-    loaded, loaded_manifest = load_deployment_artifact(output_dir, configuration_path)
-    if loaded_manifest != manifest or profile_predictions(loaded, features, threshold) != predictions:
-        raise ValueError("Exported artifact does not reproduce the verified predictions.")
+        for path in staged:
+            path.unlink(missing_ok=True)
 
     reference = {
         "model_version": MODEL_VERSION,

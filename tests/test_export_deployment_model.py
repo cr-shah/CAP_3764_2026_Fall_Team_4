@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import copy
+import errno
 import hashlib
 import json
+import os
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -241,6 +244,139 @@ def test_failed_reexport_keeps_the_previous_verified_artifact(frozen_case, monke
         run_export(frozen_case)
     assert (frozen_case["output"] / "late_delivery.joblib").read_bytes() == before
     assert not list(frozen_case["output"].glob("*.tmp"))
+
+
+def disk_full(*_):
+    raise OSError(errno.ENOSPC, "No space left on device")
+
+
+def fail_manifest_write(monkeypatch):
+    """Any write of a manifest file leaves a truncated file behind, then reports a full disk."""
+    original = Path.write_text
+
+    def write_text(self, data, *args, **kwargs):
+        if self.name.startswith(export.MANIFEST_NAME):
+            original(self, data[: len(data) // 2], *args, **kwargs)
+            disk_full()
+        return original(self, data, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", write_text)
+
+
+def fail_first_replace_onto(monkeypatch, name):
+    """The first rename onto the named live file reports a full disk; later renames work."""
+    original, failed = os.replace, []
+
+    def replace(source, target, *args, **kwargs):
+        if Path(target).name == name and not failed:
+            failed.append(target)
+            disk_full()
+        return original(source, target, *args, **kwargs)
+
+    monkeypatch.setattr(export.os, "replace", replace)
+
+
+def fail_published_check(monkeypatch):
+    """The check that runs after both files are published reports a mismatch once."""
+    original, failed = export.load_deployment_artifact, []
+
+    def load(*args, **kwargs):
+        if not failed:
+            failed.append(args)
+            raise ValueError("Artifact SHA-256 differs from the manifest.")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(export, "load_deployment_artifact", load)
+
+
+PUBLICATION_FAILURES = {
+    "manifest_write": (fail_manifest_write, OSError),
+    "manifest_replace": (lambda patch: fail_first_replace_onto(patch, export.MANIFEST_NAME), OSError),
+    "model_replace": (lambda patch: fail_first_replace_onto(patch, export.ARTIFACT_NAME), OSError),
+    "published_check": (fail_published_check, ValueError),
+}
+
+
+def use_different_artifact_bytes(monkeypatch):
+    """Make the next export serialize the same tree to different bytes, as a new library build could."""
+    original = joblib.dump
+    monkeypatch.setattr(export.joblib, "dump", lambda model, path: original(model, path, compress=3))
+
+
+@pytest.mark.parametrize("failure", list(PUBLICATION_FAILURES))
+def test_failed_publication_keeps_the_previous_matching_pair(frozen_case, monkeypatch, failure):
+    output = frozen_case["output"]
+    original = run_export(frozen_case)["reference_predictions"]
+    before = {path.name: path.read_bytes() for path in output.iterdir()}
+    inject, error = PUBLICATION_FAILURES[failure]
+
+    with monkeypatch.context() as patch:
+        use_different_artifact_bytes(patch)
+        inject(patch)
+        with pytest.raises(error):
+            run_export(frozen_case)
+
+    assert {path.name: path.read_bytes() for path in output.iterdir()} == before
+    model, manifest = export.load_deployment_artifact(output, frozen_case["config_path"])
+    assert export.profile_predictions(model, manifest["features"], manifest["threshold"]) == original
+    assert manifest["threshold"] == 0.5
+    assert manifest["artifact_sha256"] == hashlib.sha256(before[export.ARTIFACT_NAME]).hexdigest()
+
+
+@pytest.mark.parametrize("failure", list(PUBLICATION_FAILURES))
+def test_failed_first_publication_leaves_no_partial_export(frozen_case, monkeypatch, failure):
+    inject, error = PUBLICATION_FAILURES[failure]
+    with monkeypatch.context() as patch:
+        inject(patch)
+        with pytest.raises(error):
+            run_export(frozen_case)
+
+    assert not list(frozen_case["output"].iterdir())
+    with pytest.raises(FileNotFoundError, match="export_deployment_model"):
+        export.load_deployment_artifact(frozen_case["output"], frozen_case["config_path"])
+
+
+def test_failed_restore_keeps_the_backup_copies(frozen_case, monkeypatch):
+    output = frozen_case["output"]
+    original = run_export(frozen_case)["reference_predictions"]
+    before = {path.name: path.read_bytes() for path in output.iterdir()}
+    replace = os.replace
+
+    def never_onto_manifest(source, target, *args, **kwargs):
+        if Path(target).name == export.MANIFEST_NAME:
+            disk_full()
+        return replace(source, target, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        use_different_artifact_bytes(patch)
+        patch.setattr(export.os, "replace", never_onto_manifest)
+        with pytest.raises(RuntimeError, match="could not be restored"):
+            run_export(frozen_case)
+
+    assert (output / "manifest.json.bak").read_bytes() == before["manifest.json"]
+    assert not list(output.glob("*.tmp"))
+    model, manifest = export.load_deployment_artifact(output, frozen_case["config_path"])
+    assert export.profile_predictions(model, manifest["features"], manifest["threshold"]) == original
+
+
+def test_reexport_after_failed_publication_replaces_the_pair(frozen_case, monkeypatch):
+    output = frozen_case["output"]
+    original = run_export(frozen_case)
+    with monkeypatch.context() as patch:
+        fail_first_replace_onto(patch, export.MANIFEST_NAME)
+        with pytest.raises(OSError):
+            run_export(frozen_case)
+    with monkeypatch.context() as patch:
+        use_different_artifact_bytes(patch)
+        replaced = run_export(frozen_case)
+
+    model, manifest = export.load_deployment_artifact(output, frozen_case["config_path"])
+    assert manifest == replaced["manifest"]
+    assert manifest["artifact_sha256"] != original["manifest"]["artifact_sha256"]
+    assert export.profile_predictions(model, manifest["features"], 0.5) == original["reference_predictions"]
+    assert sorted(path.name for path in output.iterdir()) == [
+        "late_delivery.joblib", "manifest.json", "reference_predictions.json"
+    ]
 
 
 @pytest.mark.parametrize(
