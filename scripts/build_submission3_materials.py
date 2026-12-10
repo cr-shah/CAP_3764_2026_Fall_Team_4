@@ -184,32 +184,32 @@ def build_deck():
     item_test = next(x for x in final["results"] if x["partition"] == "test" and x["model"] == "frozen_depth_3_tree")
     order_test = next(x for x in order["results"] if x["partition"] == "test")
     assert item_test["items"] == 22778 and order_test["orders"] == 13151
-    timings = []
 
-    def slide(title, speaker, seconds, notes, source, subtitle=None):
+    def slide(title, notes, source, subtitle=None):
         s = presentation.slides.add_slide(presentation.slide_layouts[6])
         text(s, title, .7, .55, 11.95, 1.05, 34, bold=True)
         if subtitle:
             text(s, subtitle, .7, 1.65, 11.9, .55, 21, GRAY)
-        text(s, f"Team 4    {speaker}    {len(presentation.slides):02d}", .7, 7.03, 11.9, .25, 13, GRAY)
+        text(s, f"Team 4    {len(presentation.slides):02d}", .7, 7.03, 11.9, .25, 13, GRAY)
         s.notes_slide.notes_text_frame.text = (
-            f"Planned speaker: {speaker}. Duration: {seconds} seconds.\n{notes}\n\nSources: {source}\n"
-            "Integration draft: owner review and full live rehearsal are pending."
+            f"{notes}\n\nSources: {source}\n"
+            "Integration draft: review and integrated demo verification are pending."
         )
-        timings.append(seconds)
         return s
 
-    s = slide("Late delivery risk at order placement", "Naw", 35,
+    s = slide("Late delivery risk at order placement",
         "Our user is an operations coordinator deciding which newly placed orders deserve attention. "
         "Late deliveries can undermine promised service and create follow-up work. We ask whether a small, "
         "early alert can help staff prioritize that work. We have not measured a financial benefit. "
-        "I will introduce the problem and data. Param will explain the evidence and threshold. "
-        "Abhiram will demonstrate the API, and Chaitanya will show the Streamlit workflow and close.",
+        "The presentation covers the problem, data, model evidence, decision threshold, "
+        "and API and Streamlit demonstrations.",
         "README.md; Submission 3 shared deployment contract", "Team 4    December 10 2026    Integration draft")
     text(s, "Operations staff need an early watch list", .7, 2.7, 11.7, .8, 36, TEAL, True)
-    text(s, "Problem and data      0:00–3:00\nModel and threshold   3:00–6:00\nFastAPI demonstration 6:00–9:00\nStreamlit and close    9:00–12:00", .7, 3.8, 11.9, 2.8, 25)
+    text(s, "Problem and data\nModel and threshold\nFastAPI demonstration\nStreamlit and operational use", .7, 3.8, 11.9, 2.8, 25)
 
-    s = slide("DataCo source and coverage", "Naw", 65,
+    text(s, "Chaitanya Raj Shah, Naw Lin Lun Nway, Param Patel and Abhiram", .7, 6.55, 11.9, .35, 17, GRAY)
+
+    s = slide("DataCo source and coverage",
         "We use the DataCo Smart Supply Chain dataset from Kaggle. It contains 180,519 order-item "
         "records across 65,752 unique orders from January 2015 through January 2018. A row is an item, "
         "so several rows can describe the same order. That distinction matters when we report results "
@@ -222,7 +222,7 @@ def build_deck():
     text(s, "180,519 item rows\n65,752 unique orders\nJanuary 2015 through January 2018", .7, 2.05, 11.8, 2.7, 31)
     text(s, "53 fields covering shipping, orders, products, customers and outcomes\nLocal raw CSV with a verified checksum and separate dataset terms", .7, 5, 11.8, 1.5, 23, GRAY)
 
-    s = slide("Cleaning and shipping-profile evidence", "Naw", 80,
+    s = slide("Cleaning and shipping-profile evidence",
         "Cleaning is deterministic. We normalize column names and dates, retain valid repeated order IDs, "
         "and remove exact duplicate rows only if they exist. The verified source has no exact duplicates. "
         "We remove the all-missing product description and direct customer email, password, names and street address. "
@@ -232,8 +232,8 @@ def build_deck():
         "profile, with its own denominator. These rates explain why shipping profile dominates this simple model. "
         "They do not prove that a shipping mode causes lateness. Earlier EDA examined the full historical dataset, "
         "and the final test is already known. We therefore preserve the frozen model and need untouched future "
-        "data for new decisions. Historical patterns and shipping mix may differ today. Param will now explain "
-        "the frozen tree and what the alert captures and misses.",
+        "data for new decisions. Historical patterns and shipping mix may differ today. The frozen tree evidence "
+        "shows what the alert captures and misses.",
         "docs/DATA_PREPROCESSING.md; docs/FEATURE_POLICY.md; reports/final_evaluation.json /profile_diagnostics", "Observed late rate on 39,496 validation items")
     data = CategoryChartData()
     profiles = {r["shipping_mode"]: r for r in final["profile_diagnostics"] if r["partition"] == "validation"}
@@ -259,7 +259,7 @@ def build_deck():
     text(s, "Direct identifiers removed\nWhole orders stay together\nOutcome fields excluded", 8.45, 2.6, 4.1, 3.4, 23)
     text(s, "Historical associations and full-data EDA limit generalization", .7, 6.45, 12, .45, 20, GRAY)
 
-    s = slide("Frozen model and chronological evaluation", "Param", 60,
+    s = slide("Frozen model and chronological evaluation",
         "The demonstration preserves the Submission 2 depth-3 tree and 0.50 threshold. Fit uses training only. "
         "Approved features are scheduled days followed by shipping mode. No order crosses a partition. "
         "The two inputs map to four profiles and four scores. Param's PR #22 also compares a profile lookup "
@@ -269,7 +269,7 @@ def build_deck():
     native_table(s, [["Partition", "Items", "Unique orders"], ["Training", "118,245", "39,451"], ["Validation", "39,496", "13,150"], ["Final test", "22,778", "13,151"]], [5.2, 3.3, 3.4])
     text(s, "Two approved inputs    Four shipping profiles    Threshold 0.50\nFinal-test evidence remains archived and cannot guide new decisions", .7, 5.4, 12, 1.3, 24)
 
-    s = slide("Archived final-test results", "Param", 60,
+    s = slide("Archived final-test results",
         "Item-level AP is 0.749683 against the always-late reference 0.548336 on 22,778 items. "
         "The separate order supplement counts 13,151 unique orders once. At 0.50 there are 5,743 "
         "missed late items and 1,223 false item alerts. Unique-order counts are 3,345 misses and 698 "
@@ -279,16 +279,16 @@ def build_deck():
     native_table(s, [["Unit", "Count", "Precision", "Recall"], ["Order item", "22,778", "84.65%", "54.02%"], ["Unique order", "13,151", "84.76%", "53.72%"]], [4.1, 2.3, 2.8, 2.7], y=2.5)
     text(s, "Item-level average precision\nFrozen tree 0.749683    Always late 0.548336", .7, 5.3, 12, 1.3, 27, TEAL)
 
-    s = slide("Threshold choice changes workload", "Param", 60,
+    s = slide("Threshold choice changes workload",
         "These policies use 39,496 validation items. Adding Same Day catches more late items but increases "
         "workload and false alarms. The scores are tied within each profile, so alerts increase in steps. "
         "We preserve 0.50 for the demonstration. A new operating threshold needs an agreed alert budget, "
-        "the cost of misses and false alerts, and new untouched evaluation data. Hand off to Abhiram at 6:00.",
+        "the cost of misses and false alerts, and new untouched evaluation data.",
         "reports/validation_alert_policies.csv, depth_3_tree P1 to P4", "39,496 validation items, never a new final-test estimate")
     native_table(s, [["Profiles alerted", "Alert rate", "Precision", "Recall"], ["First Class", "15.4%", "94.7%", "26.9%"], ["First + Second", "34.4%", "84.2%", "53.1%"], ["+ Same Day", "39.5%", "79.4%", "57.6%"], ["All profiles", "100%", "54.5%", "100%"]], [4.7, 2.4, 2.4, 2.4], y=2.4, size=22)
     text(s, "The 0.50 rule has no approved intervention budget behind it", .7, 6.3, 12, .5, 24, TEAL)
 
-    s = slide("FastAPI prediction contract", "Abhiram", 45,
+    s = slide("FastAPI prediction contract",
         "Owner implementation and contributed slides remain pending. Confirm these routes against the "
         "reviewed service before presenting. One request entry is an order shipping profile. The service "
         "must use the same trusted local artifact for individual and batch requests, validate exact pairs, "
@@ -297,19 +297,18 @@ def build_deck():
     text(s, "One order profile per entry\nExact shipping mode and scheduled-day pairs\nBatch size from 1 to 500\nProbability, alert, model version and threshold", 6.2, 2.1, 6.1, 3.8, 25)
     text(s, "Same Day / 0     First Class / 1     Second Class / 2     Standard Class / 4", .7, 6.2, 12, .6, 21)
 
-    s = slide("Live API demonstration", "Abhiram", 135,
+    s = slide("Live API demonstration",
         "Run after the service owner PR is integrated. Launch with uvicorn src.prediction_api:app --host "
         "127.0.0.1 --port 8000. Open http://127.0.0.1:8000/docs. Show /health ready, frozen-tree-v1, 0.5. "
         "Send First Class / 1 and show probability approximately 0.95630510 and alert true. Send the "
         "five synthetic profiles from examples/submission3_shipping_profiles.csv as a batch items array. "
         "Confirm five outputs, three alerts, order preserved, and repeated First Class outputs equal. "
         "Show that First Class / 4 returns 422 for the entire request. Do not use customer rows. "
-        "If live verification is still unavailable, explain that limitation instead of implying success. "
-        "Hand off to Chaitanya at 9:00.", "docs/SUBMISSION3_DEMO.md; reports/final_evaluation.json /profile_diagnostics; shared contract")
+        "If live verification is still unavailable, explain that limitation instead of implying success.", "docs/SUBMISSION3_DEMO.md; reports/final_evaluation.json /profile_diagnostics; shared contract")
     text(s, "1   Confirm service readiness\n2   Score First Class with one scheduled day\n3   Score five synthetic entries, including a repeat\n4   Reject an invalid shipping profile", .7, 2.1, 11.9, 3.8, 29)
     text(s, "http://127.0.0.1:8000/docs", .7, 6.2, 12, .6, 29, TEAL)
 
-    s = slide("Streamlit individual prediction", "Chaitanya", 90,
+    s = slide("Streamlit individual prediction",
         "Use Chaitanya's merged PR #21 app. Start streamlit run app/streamlit_app.py --server.address "
         "127.0.0.1 and open http://127.0.0.1:8501. Choose First Class and Predict late risk. "
         "Compare 95.6% displayed risk, alert, threshold, and model version to the API. Explain that the "
@@ -319,28 +318,27 @@ def build_deck():
     text(s, "Select First Class\nPredict late risk\nCompare the UI result with the API", .7, 2.15, 11.9, 2.7, 31)
     text(s, "Same fitted model    Same threshold    Synthetic order profile", .7, 5.7, 12, .7, 25, TEAL)
 
-    s = slide("Streamlit batch prediction", "Chaitanya", 60,
+    s = slide("Streamlit batch prediction",
         "Switch to Batch CSV and upload examples/submission3_shipping_profiles.csv. Show five rows "
         "and three alerts. Download the CSV and verify original order and the repeated First Class row. "
         "Headers begin shipping_mode and days_for_shipment_scheduled, followed by probability, alert, "
         "model version, threshold. Show the mismatch validation error and check stale results clear. "
-        "If time permits, stop the API and demonstrate the UI connection error, then restart.",
+        "Stop the API and demonstrate the UI connection error, then restart.",
         "examples/submission3_shipping_profiles.csv; app/streamlit_app.py; docs/SUBMISSION3_DEMO.md")
     text(s, "Upload the synthetic CSV\nCheck five predictions and the repeated input\nDownload results and confirm row order\nShow a mismatched-profile error", .7, 2.05, 11.9, 3.8, 29)
     text(s, "One shared prediction service supports both demo modes", .7, 6.1, 12, .6, 26, TEAL)
 
-    s = slide("Operational use and limitations", "Chaitanya", 30,
+    s = slide("Operational use and limitations",
         "Close by recommending a monitored prioritization pilot. The historical data and shipping-profile "
         "concentration limit generalization. Roughly 46% of late orders remain missed. Standard Class "
         "accounts for 90.5% of missed late validation items. We need stakeholder costs, approved new inputs, "
-        "and untouched evaluation data before changing the alert. End at 12:00 and invite five minutes "
-        "of questions. All four teammates should participate.",
+        "and untouched evaluation data before changing the alert. Invite questions about the operational "
+        "use and limitations.",
         "docs/CALIBRATION_ERROR_ANALYSIS.md; docs/ORDER_LEVEL_EVALUATION.md; docs/FEATURE_POLICY.md")
     text(s, "Use alerts to prioritize staff attention\nKeep a process for unalerted orders\nMonitor profile mix and late rates\nValidate changes on untouched future data", .7, 2.1, 11.9, 3.7, 29)
     text(s, "Historical data    Four risk scores    About 46% of late orders missed", .7, 6.15, 12, .6, 23, TEAL)
-    assert sum(timings) == 720
     presentation.save(REPORTS / "submission3_presentation.pptx")
-    print(f"Deck: {len(presentation.slides)} slides, {sum(timings)} planned seconds")
+    print(f"Deck: {len(presentation.slides)} slides")
 
 
 if __name__ == "__main__":

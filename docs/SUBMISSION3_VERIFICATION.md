@@ -3,8 +3,8 @@
 Work started from reviewed `main` at
 `eb97f8b` (including PR #19's CI fix and merged Streamlit PR #21) on
 December 9, 2026. Branch: `feature/submission3-reproducibility-report`.
-The setup and draft materials are reviewable. Joined deployment, owner handoffs,
-rehearsal, and course submission remain incomplete.
+The setup and draft materials are reviewable. Joined deployment, content review,
+and course submission remain incomplete.
 
 ## Environment and clean setup
 
@@ -112,9 +112,16 @@ The previous report source disclosed 696 words when tables/captions were counted
 the new summary removes that ambiguity and labels the always-late AP as item-level.
 
 The PowerPoint contains **11 slides** with editable tables and a native chart
-replacing the dense heatmap. Speaker notes include sources, a roughly 374-word
-opening, demo steps and handoffs. Planned durations total **720 seconds**, with
-three minutes per speaker. This is a timing plan, not a completed rehearsal.
+replacing the dense heatmap. Speaker notes include project explanations, sources,
+and demo steps. The current deck and builder omit presenter assignments and
+rehearsal schedules.
+
+Presentation privacy review removed the presenter metadata, timed agenda,
+assigned footers, and rehearsal handoffs from the public builder and regenerated
+deck. All 11 slides, footers, and embedded notes were checked, and the deck was
+rendered for visual inspection. The project text, tables, chart values, demo
+steps, and ordinary team credits were preserved. The repository suite passed
+179 tests; the reviewed setup files and executive summary remained byte-identical.
 
 Both report pages and every slide were rendered with LibreOffice and visually
 inspected. Metadata emphasis and a split Recommendations paragraph were fixed
@@ -134,12 +141,11 @@ the project environment; optional versions are in
 | Service implementation and tested FastAPI/Uvicorn/artifact pins | Abhiram | Not available on main or as an open PR when checked |
 | Both live modes, parity, invalid input and failure recovery | Naw with Chaitanya and Abhiram | Pending integrated service |
 | All four slide contributions and owner approval of final numbers | All teammates | Draft sections assembled; final handoffs pending |
-| Exact classroom deck and 12-minute rehearsal | All teammates | Pending |
+| Exact classroom deck review | All teammates | Pending |
 | Actual Canvas deadline and format requirements | Naw | Unverified; Computer Use permission unavailable |
 | Report upload and exact classroom deck upload receipts | Naw as primary uploader | Not submitted |
 | Individual peer-review form | Each student | Not submitted; requires each student's assessment |
 
-The December 10 team targets and 5:00–7:00 PM Eastern presentation window come
-from the brief and do not establish the Canvas deadline. Do not represent these
-draft materials as the exact submitted/classroom deck until the remaining
-checks are complete.
+Confirm the Canvas deadline from the assignment. Do not represent these draft
+materials as the exact submitted/classroom deck until the remaining checks
+are complete.

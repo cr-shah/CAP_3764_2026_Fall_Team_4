@@ -1,18 +1,16 @@
-# Submission 3 presentation handoff
+# Submission 3 presentation notes
 
-The PowerPoint is an integration draft for a 12-minute talk. Its speaker notes
-contain the opening script, sources, demo steps, and handoffs. It allocates three
-minutes to each teammate. API slides describe the agreed contract while its
-implementation remains pending. They do not establish an Abhiram contribution
-or a completed live demo. All four owners must review their sections and supply
-their final contributions before this becomes the classroom deck.
+The PowerPoint is an integration draft. Its speaker notes contain project
+explanations, sources, and demo steps. API slides describe the agreed contract
+while its implementation remains pending. Project contributors must review the
+content and supply their final contributions before this becomes the classroom deck.
 
-| Slides | Speaker | Time | Evidence |
-|---|---|---|---|
-| 1 to 3 | Naw Lin Lun Nway | 0:00 to 3:00 | Data preprocessing, canonical import, validation profile diagnostics |
-| 4 to 6 | Param Patel | 3:00 to 6:00 | Frozen configuration, archived final metrics, validation alert policies |
-| 7 to 8 | Abhiram | 6:00 to 9:00 | Shared API contract; owner implementation and slides pending |
-| 9 to 11 | Chaitanya Raj Shah | 9:00 to 12:00 | Merged app, synthetic CSV, and demo runbook from PR #21 |
+| Content | Evidence |
+|---|---|
+| Data and preprocessing | Canonical import and validation profile diagnostics |
+| Model and threshold | Frozen configuration, archived final metrics, validation alert policies |
+| FastAPI demonstration | Shared API contract; implementation verification pending |
+| Streamlit demonstration | Merged app, synthetic CSV, and demo runbook from PR #21 |
 
 ## Sources and review
 
@@ -36,13 +34,12 @@ classroom deck. No candidate final-test claim is added here.
 ## Remaining classroom checks
 
 - Review the report wording and all owner sections together.
-- Run the integrated API and Streamlit individual and batch demos with Chaitanya.
-- Rehearse the exact deck for 12 minutes, with handoffs at 3:00, 6:00, and 9:00.
+- Verify the integrated API and Streamlit individual and batch demos.
 - Confirm the actual Canvas deadline and required file formats from the assignment.
-- Naw uploads the exact classroom deck and coordinates the team report upload.
+- Submit the exact classroom deck and team report.
 - Verify the Canvas receipts, filenames, and final deck hash in the verification record.
 - Each student completes their own peer-review form using their own assessment.
-- All four prepare to answer questions during the five-minute Q&A.
+- Prepare to explain the findings and limitations.
 
 ## Rebuild the materials
 
