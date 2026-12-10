@@ -1,0 +1,38 @@
+{
+  "model_version": "frozen-tree-v1",
+  "threshold": 0.5,
+  "features": [
+    "days_for_shipment_scheduled",
+    "shipping_mode"
+  ],
+  "positive_class": 1,
+  "probability_tolerance": 1e-09,
+  "alert_rule": "late_alert is true when late_probability >= threshold",
+  "profiles": "synthetic shipping profiles; no customer data",
+  "predictions": [
+    {
+      "shipping_mode": "Same Day",
+      "days_for_shipment_scheduled": 0,
+      "late_probability": 0.43953125,
+      "late_alert": false
+    },
+    {
+      "shipping_mode": "First Class",
+      "days_for_shipment_scheduled": 1,
+      "late_probability": 0.9563050977385972,
+      "late_alert": true
+    },
+    {
+      "shipping_mode": "Second Class",
+      "days_for_shipment_scheduled": 2,
+      "late_probability": 0.7690353143841516,
+      "late_alert": true
+    },
+    {
+      "shipping_mode": "Standard Class",
+      "days_for_shipment_scheduled": 4,
+      "late_probability": 0.3814843239248458,
+      "late_alert": false
+    }
+  ]
+}
